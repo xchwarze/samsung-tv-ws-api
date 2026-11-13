@@ -590,8 +590,6 @@ class SamsungTVArt(SamsungTVWSConnection):
 
         This avoids the D2D socket handshake used by newer firmwares.
         """
-        if self.connection is None:
-            self.open()
         assert self.connection
 
         # SmartThings uses e.g. "JPEG" rather than "JPG"
@@ -738,9 +736,6 @@ class SamsungTVArt(SamsungTVWSConnection):
         """Delete multiple artworks by content id."""
         content_id_list = [{"content_id": cid} for cid in content_ids]
         data = self._request_json("delete_image_list", content_id_list=content_id_list)
-
-        if not isinstance(data, dict):
-            return False
 
         returned = data.get("content_id_list")
         if not returned:
