@@ -21,6 +21,8 @@ from .session import SamsungTVEncryptedSession
 
 LOGGER = logging.getLogger(__name__)
 
+HEARTBEAT = "2::"
+
 
 class SendRemoteKey:
     @staticmethod
@@ -133,6 +135,9 @@ class SamsungTVEncryptedWSAsyncRemote:
             while True:
                 data = await connection.recv()
                 LOGGER.debug("SamsungTVEncryptedWS websocket event: %s", data)
+                if data == HEARTBEAT:
+                    # The TV closes the connection if its heartbeat is not answered
+                    await connection.send(HEARTBEAT)
 
     async def send_command(
         self,
