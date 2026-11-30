@@ -106,7 +106,8 @@ class SamsungTVEncryptedWSAsyncRemote:
         url = self._format_websocket_url(step4_response.split(":")[0])
         LOGGER.debug("WS url %s", url)
 
-        connection = await connect(url, open_timeout=self._timeout)
+        # The TV answers keepalive pings with a masked pong, which is a protocol error
+        connection = await connect(url, open_timeout=self._timeout, ping_interval=None)
         await connection.send("1::/com.samsung.companion")
 
         self._connection = connection

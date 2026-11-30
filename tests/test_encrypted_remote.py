@@ -115,7 +115,9 @@ async def test_send_command(
         assert remote.is_alive()
 
     assert not remote.is_alive()
-    ws_connect.assert_awaited_once_with(WS_URL, open_timeout=open_timeout)
+    ws_connect.assert_awaited_once_with(
+        WS_URL, open_timeout=open_timeout, ping_interval=None
+    )
     assert encrypted_connection.send.await_args_list == [
         call(HANDSHAKE),
         call(_encrypt(command)),
