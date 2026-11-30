@@ -226,8 +226,8 @@ class SamsungTVArt(SamsungTVWSConnection):
     def _send_art_request(
         self,
         request_data: JsonObj,
-        wait_for_sub_event: str | None = None,
         *,
+        wait_for_sub_event: str | None = None,
         request_uuid: str | None = None,
     ) -> Any:
         """
