@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 import re
+from typing import Any
 from unittest.mock import AsyncMock, Mock, call, patch
 
 import aiohttp
@@ -115,7 +116,9 @@ async def test_send_command(
         assert remote.is_alive()
 
     assert not remote.is_alive()
-    ws_connect.assert_awaited_once_with(WS_URL, open_timeout=open_timeout)
+    ws_connect.assert_awaited_once_with(
+        WS_URL, open_timeout=open_timeout, ping_interval=None
+    )
     assert encrypted_connection.send.await_args_list == [
         call(HANDSHAKE),
         call(_encrypt(command)),
@@ -161,15 +164,24 @@ async def test_send_commands_reuses_connection(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("event", "replies"),
+    [
+        pytest.param("1::", [], id="event"),
+        pytest.param("2::", [call("2::")], id="heartbeat"),
+    ],
+)
 async def test_start_listening(
     aiointercept_mock: aiointercept,
     encrypted_connection: Mock,
     web_session: aiohttp.ClientSession,
+    event: str,
+    replies: list[Any],
 ) -> None:
-    """Test listening reads events until the connection closes."""
+    """Test listening reads events and answers heartbeats until closed."""
     _mock_step4(aiointercept_mock)
     encrypted_connection.recv.side_effect = [
-        "1::",
+        event,
         ConnectionClosedOK(None, None),
     ]
 
@@ -182,7 +194,7 @@ async def test_start_listening(
     await remote.close()
 
     assert encrypted_connection.recv.await_count == 2
-    assert encrypted_connection.send.await_args_list == [call(HANDSHAKE)]
+    assert encrypted_connection.send.await_args_list == [call(HANDSHAKE), *replies]
     encrypted_connection.close.assert_awaited_once()
     assert not remote.is_alive()
 

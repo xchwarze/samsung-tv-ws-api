@@ -21,6 +21,8 @@ from .session import SamsungTVEncryptedSession
 
 LOGGER = logging.getLogger(__name__)
 
+HEARTBEAT = "2::"
+
 
 class SendRemoteKey:
     @staticmethod
@@ -106,7 +108,8 @@ class SamsungTVEncryptedWSAsyncRemote:
         url = self._format_websocket_url(step4_response.split(":")[0])
         LOGGER.debug("WS url %s", url)
 
-        connection = await connect(url, open_timeout=self._timeout)
+        # The TV answers keepalive pings with a masked pong, which is a protocol error
+        connection = await connect(url, open_timeout=self._timeout, ping_interval=None)
         await connection.send("1::/com.samsung.companion")
 
         self._connection = connection
@@ -132,6 +135,9 @@ class SamsungTVEncryptedWSAsyncRemote:
             while True:
                 data = await connection.recv()
                 LOGGER.debug("SamsungTVEncryptedWS websocket event: %s", data)
+                if data == HEARTBEAT:
+                    # The TV closes the connection if its heartbeat is not answered
+                    await connection.send(HEARTBEAT)
 
     async def send_command(
         self,
