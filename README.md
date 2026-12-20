@@ -223,6 +223,59 @@ Official Samsung compatibility references:
 - [https://developer.samsung.com/smarttv/develop/extension-libraries/smart-view-sdk/supported-device/supported-tvs.html](https://developer.samsung.com/smarttv/develop/extension-libraries/smart-view-sdk/supported-device/supported-tvs.html)
 - [https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html](https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html)
 
+## MCP Server
+
+An MCP (Model Context Protocol) server for controlling the TV lives in
+`mcp_server/`. It uses this library and authenticates to the TV with a
+pairing token (`TV_TOKEN` env var or a token file).
+
+### Tools
+
+| Tool | Description |
+|---|---|
+| `wake_tv` | Power on the TV via Wake-on-LAN (requires `TV_MAC`) |
+| `device_info` | Device info via REST (model, power state, IP) |
+| `send_key` | Send a remote key (`KEY_VOLUMEUP`, `KEY_MUTE`, ...) |
+| `hold_key` | Press and hold a key for N seconds |
+| `app_list` | List installed applications |
+| `launch_app` / `close_app` | Start/close an application by ID |
+
+### Configuration (environment variables)
+
+| Variable | Default | Description |
+|---|---|---|
+| `TV_HOST` | `192.168.5.40` | TV address |
+| `TV_WS_PORT` | `8002` | WebSocket port |
+| `TV_REST_PORT` | `8001` | REST port |
+| `TV_MAC` | — | TV MAC address for Wake-on-LAN |
+| `TV_WOL_BROADCAST` | `255.255.255.255` | Wake-on-LAN broadcast address |
+| `TV_WOL_PORT` | `9` | Wake-on-LAN UDP port |
+| `TV_TIMEOUT` | `15` | Network operation timeout in seconds |
+| `TV_TOKEN` | — | Pairing token (takes priority over file) |
+| `TV_TOKEN_FILE` | — | Token file; if no token is given, pairing runs and the token is saved here |
+| `MCP_TRANSPORT` | `streamable-http` | Or `stdio` |
+| `MCP_HOST` | `0.0.0.0` | Listen address |
+| `MCP_PORT` | `8808` | Listen port |
+
+### Docker
+
+```bash
+cp .env.example .env   # set TV_TOKEN
+docker compose up -d --build
+```
+
+The MCP endpoint is `http://<host>:8808/mcp` (streamable HTTP). The token
+persists in the `tv-token` volume; `restart: unless-stopped` keeps the
+service alive across reboots. The container uses `network_mode: host` so
+Wake-on-LAN broadcasts reach the local network.
+
+### Local run
+
+```bash
+pip install ".[mcp]"
+MCP_TRANSPORT=stdio TV_TOKEN=<token> python -m mcp_server.server
+```
+
 ## Known issues and restrictions
 
 ### Subnet / VLAN

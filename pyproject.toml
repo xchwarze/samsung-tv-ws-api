@@ -38,6 +38,10 @@ cli = [
     "typer>=0.20",
     "wakeonlan>=3.0.0",
 ]
+mcp = [
+    "mcp>=1.0,<2",
+    "wakeonlan>=3.0.0",
+]
 dev = [
     "mypy>=1.13",
     "pre-commit>=3.5",
@@ -50,7 +54,7 @@ dev = [
 samsungtv = "samsungtvws.cli:cli"
 
 [tool.setuptools.packages.find]
-include = ["samsungtvws*"]
+include = ["samsungtvws*", "mcp_server*"]
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"
@@ -146,6 +150,17 @@ module = [
   "samsungtvws.cli.*",
   "typer.*",
   "wakeonlan.*",
+]
+ignore_missing_imports = true
+disallow_untyped_decorators = false
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = [
+  "mcp_server.*",
+  "mcp.*",
 ]
 ignore_missing_imports = true
 disallow_untyped_decorators = false

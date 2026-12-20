@@ -1,0 +1,26 @@
+services:
+  samsung-tv-mcp:
+    build: .
+    image: samsung-tv-mcp
+    container_name: samsung-tv-mcp
+    # Host network is required for Wake-on-LAN broadcasts to reach the LAN.
+    network_mode: host
+    environment:
+      TV_HOST: ${TV_HOST:-192.168.5.40}
+      TV_WS_PORT: ${TV_WS_PORT:-8002}
+      TV_REST_PORT: ${TV_REST_PORT:-8001}
+      TV_MAC: ${TV_MAC:-}
+      TV_WOL_BROADCAST: ${TV_WOL_BROADCAST:-255.255.255.255}
+      TV_WOL_PORT: ${TV_WOL_PORT:-9}
+      TV_TIMEOUT: ${TV_TIMEOUT:-15}
+      TV_TOKEN: ${TV_TOKEN:-}
+      TV_TOKEN_FILE: ${TV_TOKEN_FILE:-/data/token.txt}
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-streamable-http}
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: ${MCP_PORT:-8808}
+    volumes:
+      - tv-token:/data
+    restart: unless-stopped
+
+volumes:
+  tv-token:
