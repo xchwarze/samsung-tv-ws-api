@@ -91,6 +91,7 @@ async def test_open_failure(
     tv = _create_tv()
     with pytest.raises(exception, match=match):
         await tv.open()
+    async_connection.close.assert_awaited_once()
     assert tv.connection is None
     assert tv.is_alive() is False
 
