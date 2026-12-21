@@ -121,6 +121,32 @@ The `examples/` directory contains **ready-to-run programmatic examples**, inclu
 
 Reviewing these examples is the recommended starting point for manual integrations.
 
+#### Monitor Art Mode
+
+With the `async` extra installed, `SamsungTVAsyncArtMode` tracks status replies and
+mode changes on a persistent Art Mode WebSocket. Use the port and token from your
+TV connection.
+
+```python
+import asyncio
+
+from samsungtvws.art import SamsungTVAsyncArtMode
+
+
+async def monitor_art_mode(host: str, port: int, token: str | None) -> None:
+    async with SamsungTVAsyncArtMode(host, port=port, token=token, timeout=5) as art:
+        await art.start_listening(on_status_change=print)
+        await art.request_status()
+        while art.is_alive():
+            await asyncio.sleep(10)
+```
+
+Call `start_listening()` before `request_status()`. The request returns without
+waiting for a reply. The optional synchronous `on_status_change` callback receives
+the new value of `art.status` only when it changes. A confirmed value (`True` for
+on, `False` for off) survives unanswered requests. The value is `None` before
+the first confirmation, on standby, and when the listener stops.
+
 ---
 
 ### CLI usage
